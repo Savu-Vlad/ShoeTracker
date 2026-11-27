@@ -30,10 +30,8 @@ export async function createShoe(userId: string, data: NewShoeInput) {
     });
 }
 
-// Returns the user's shoes, newest first, with only the fields the shoe list needs.
-// The return type makes TypeScript check that the `select` below matches ShoeListItem.
 export async function getShoes(userId: string): Promise<ShoeListItem[]> {
-    return await prisma.shoe.findMany({
+    const shoes = await prisma.shoe.findMany({
         where: {
             userId: userId,
         },
@@ -47,6 +45,91 @@ export async function getShoes(userId: string): Promise<ShoeListItem[]> {
         },
         orderBy: {
             createdAt: "desc"
+        },
+    });
+
+    const distancePerShoe = await prisma.activity.groupBy({
+        by: ["shoeId"],
+        where: {
+            userId: userId,
+            shoeId: {
+                not: null,
+            },
+        },
+        _sum: {
+            distanceMeters: true,
+        },
+    });
+
+    const activityMetersByShoeId = new Map<string, number>();
+    for (const group of distancePerShoe) {
+        if (group.shoeId !== null && group._sum.distanceMeters !== null) {
+            activityMetersByShoeId.set(group.shoeId, group._sum.distanceMeters);
+        }
+    }
+
+    // Build the list items: each shoe with its total distance
+    const shoeListItems: ShoeListItem[] = [];
+    for (const shoe of shoes) {
+        let activityMeters = 0;
+        const summed = activityMetersByShoeId.get(shoe.id);
+        if (summed !== undefined) {
+            activityMeters = summed;
+        }
+
+        shoeListItems.push({
+            id: shoe.id,
+            name: shoe.name,
+            brand: shoe.brand,
+            imageUrl: shoe.imageUrl,
+            startingDistanceMeters: shoe.startingDistanceMeters,
+            totalDistanceMeters: shoe.startingDistanceMeters + activityMeters,
+            isRetired: shoe.isRetired,
+        });
+    }
+
+    return shoeListItems;
+}
+
+// Returns the id of the user's default shoe, or null when none is set
+export async function getDefaultShoeId(userId: string): Promise<string | null> {
+    const user = await prisma.user.findUnique({
+        where: {
+            id: userId,
+        },
+        select: {
+            defaultShoeId: true,
+        },
+    });
+
+    if (user === null) {
+        return null;
+    }
+
+    return user.defaultShoeId;
+}
+
+export async function setDefaultShoe(userId: string, shoeId: string) {
+    const shoe = await prisma.shoe.findFirst({
+        where: {
+            id: shoeId,
+            userId: userId,
+        },
+        select: {
+            id: true,
+        },
+    });
+
+    if (shoe === null) {
+        throw new Error("Shoe not found");
+    }
+
+    await prisma.user.update({
+        where: {
+            id: userId,
+        },
+        data: {
+            defaultShoeId: shoe.id,
         },
     });
 }

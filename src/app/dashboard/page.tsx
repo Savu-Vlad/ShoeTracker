@@ -6,6 +6,7 @@ import {verifySession} from "@/lib/auth/session";
 import {prisma} from "@/lib/prisma";
 import AddShoePanel from "@/app/shoes/_components/AddShoePanel";
 import ShoeList from "@/app/shoes/_components/ShoeList";
+import SyncButton from "@/app/activities/_components/SyncButton";
 
 // Strava's CDN for profile photos; must match `images.remotePatterns` in next.config.ts
 const STRAVA_PHOTO_URL_START = "https://dgalywyr863hv.cloudfront.net/";
@@ -80,6 +81,8 @@ export default function DashboardPage() {
         </Suspense>
 
         <AddShoePanel />
+
+        <SyncButton />
 
         {/* ShoeList reads the session and the database, so it waits inside its own <Suspense> */}
         <Suspense fallback={<p className="mt-6 text-gray-500">Loading your shoes…</p>}>

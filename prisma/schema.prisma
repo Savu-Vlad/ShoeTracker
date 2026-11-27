@@ -18,9 +18,14 @@ model User {
   expiresAt       Int
   // When activities were last synced from Strava; null until the first sync
   lastSyncedAt    DateTime?
+  // The shoe new activities are assigned to; null when the user has no default.
+  // One field per user, so there can only ever be one default shoe.
+  // If that shoe is deleted, this is cleared (SetNull).
+  defaultShoeId   String?    @unique
+  defaultShoe     Shoe?      @relation("DefaultShoe", fields: [defaultShoeId], references: [id], onDelete: SetNull)
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
-  shoes           Shoe[]
+  shoes           Shoe[]     @relation("UserShoes")
   activities      Activity[]
 }
 
@@ -54,7 +59,9 @@ model Shoe {
   startingDistanceMeters Float      @default(0)
   isRetired              Boolean    @default(false)
   userId                 String
-  user                   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                   User       @relation("UserShoes", fields: [userId], references: [id], onDelete: Cascade)
+  // The other side of User.defaultShoe: the user whose default this shoe is (if any)
+  defaultForUser         User?      @relation("DefaultShoe")
   shoeModelId            String?
   shoeModel              ShoeModel? @relation(fields: [shoeModelId], references: [id], onDelete: SetNull)
   activities             Activity[]

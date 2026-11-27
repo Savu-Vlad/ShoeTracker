@@ -13,12 +13,13 @@ export interface NewShoeInput {
 }
 
 // One shoe as shown in the shoe list / ShoeCard.
-// Returned by getShoes in lib/shoes/service.ts; its `select` must contain exactly these fields.
+// Returned by getShoes in lib/shoes/service.ts.
 export interface ShoeListItem {
     id: string;
     name: string;
     brand: string | null;
     imageUrl: string | null;        // null shows the placeholder image
     startingDistanceMeters: number; // meters; convert to km only when displaying
+    totalDistanceMeters: number;    // starting distance + all activities done in this shoe (calculated, not stored)
     isRetired: boolean;
 }

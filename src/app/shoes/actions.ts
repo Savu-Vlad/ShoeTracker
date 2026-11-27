@@ -2,7 +2,7 @@
 
 
 import {redirect} from "next/navigation";
-import {createShoe} from "@/lib/shoes/service";
+import {createShoe, setDefaultShoe} from "@/lib/shoes/service";
 import {verifySession} from "@/lib/auth/session";
 import type {NewShoeInput} from "@/types/shoe";
 
@@ -61,6 +61,20 @@ export async function processShoeData(data: FormData) {
     };
 
     await createShoe(userId, newShoe);
+
+    redirect("/dashboard");
+}
+
+export async function setDefaultShoeAction(data: FormData) {
+    const userId = await verifySession();
+
+    const rawShoeId = data.get("shoeId");
+
+    if (typeof rawShoeId !== "string" || rawShoeId.trim() === "") {
+        redirect("/dashboard");
+    }
+
+    await setDefaultShoe(userId, rawShoeId.trim());
 
     redirect("/dashboard");
 }

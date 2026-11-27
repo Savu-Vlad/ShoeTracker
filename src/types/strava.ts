@@ -21,3 +21,12 @@ export interface StravaTokenResponse {
   scope?: string;
   athlete?: StravaAthlete;
 }
+
+//used by mapper to convert strava api json response to newActivityInput
+export interface StravaActivity {
+  id: number;
+  name: string;
+  sport_type: string;
+  distance: number;
+  start_date: string;
+}
