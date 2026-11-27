@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id              String     @id @default(cuid())
+  stravaAthleteId String     @unique
+  firstname       String?
+  lastname        String?
+  profilePicture  String?
+  accessToken     String
+  refreshToken    String
+  expiresAt       Int
+  // When activities were last synced from Strava; null until the first sync
+  lastSyncedAt    DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  shoes           Shoe[]
+  activities      Activity[]
+}
+
+enum ShoeModelSource {
+  CATALOG
+  SCRAPED
+}
+
+// A shoe type (e.g. "Nike Pegasus 41"), shared by all users.
+// Either part of the curated catalog or scraped from a link a user pasted.
+model ShoeModel {
+  id        String          @id @default(cuid())
+  brand     String
+  model     String
+  imageUrl  String?
+  source    ShoeModelSource @default(CATALOG)
+  sourceUrl String?         @unique
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  shoes     Shoe[]
+}
+
+// A pair of shoes owned by a user, managed only in this app (not linked to Strava gear).
+// Total km = startingDistanceMeters + sum of the distances of its activities.
+model Shoe {
+  id                     String     @id @default(cuid())
+  name                   String
+  brand                  String?
+  // Picture of this pair (pasted by the user or found by the scraper); null shows a placeholder
+  imageUrl               String?
+  startingDistanceMeters Float      @default(0)
+  isRetired              Boolean    @default(false)
+  userId                 String
+  user                   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shoeModelId            String?
+  shoeModel              ShoeModel? @relation(fields: [shoeModelId], references: [id], onDelete: SetNull)
+  activities             Activity[]
+  createdAt              DateTime   @default(now())
+  updatedAt              DateTime   @updatedAt
+}
+
+// One Strava activity, stored so shoe km can be calculated and shown over time.
+model Activity {
+  id               String   @id @default(cuid())
+  // Strava ids are too big for Int, so they are stored as text
+  stravaActivityId String   @unique
+  name             String
+  sportType        String
+  distanceMeters   Float
+  startDate        DateTime
+  // The shoe this run was done in, assigned in this app; null when no shoe is assigned.
+  // If the shoe is deleted, its activities are kept and just lose the link.
+  shoeId           String?
+  shoe             Shoe?    @relation(fields: [shoeId], references: [id], onDelete: SetNull)
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([userId, shoeId])
+}
