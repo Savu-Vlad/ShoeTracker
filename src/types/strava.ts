@@ -1,6 +1,5 @@
 /**
  * Strava API Response Types
- *
  */
 
 export interface StravaAthlete {
@@ -9,7 +8,6 @@ export interface StravaAthlete {
   lastname: string;
   username?: string;
   profile: string;
-  //might add more fields!!
 }
 
 export interface StravaTokenResponse {
@@ -22,7 +20,7 @@ export interface StravaTokenResponse {
   athlete?: StravaAthlete;
 }
 
-//used by mapper to convert strava api json response to newActivityInput
+// Activity from GET /athlete/activities (only the fields used)
 export interface StravaActivity {
   id: number;
   name: string;

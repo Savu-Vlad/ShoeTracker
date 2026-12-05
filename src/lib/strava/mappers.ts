@@ -1,8 +1,5 @@
 /**
- * Strava Mappers
- *
- * Convert Strava API data into this app's own types.
- * The only place that knows Strava's field names (snake_case); the rest of the app uses its own types.
+ * Maps Strava API objects to the app's own types.
  */
 
 import type {StravaActivity} from "@/types/strava";

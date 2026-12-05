@@ -1,9 +1,5 @@
 /**
- * Shoe Service
- *
- * Business logic for a user's shoes. Receives already-validated data and the logged-in
- * user's id from the caller (Server Actions, Server Components); never reads forms or cookies itself.
- * Every function takes `userId` so a user can only ever touch their own shoes.
+ * Shoe business logic. Every function is scoped to the userId passed by the caller.
  */
 
 import type {NewShoeInput, ShoeListItem} from "@/types/shoe";
@@ -11,8 +7,7 @@ import {prisma} from "@/lib/prisma";
 import {getRandomDefaultShoeImage} from "@/lib/shoes/defaultImages";
 
 export async function createShoe(userId: string, data: NewShoeInput) {
-    // No picture given: use a random generic shoe picture, chosen once and saved,
-    // so the same shoe always shows the same picture
+    // No image given: store a random default so the shoe always shows the same picture
     let imageUrl = data.imageUrl;
     if (imageUrl === null) {
         imageUrl = getRandomDefaultShoeImage();
@@ -24,7 +19,6 @@ export async function createShoe(userId: string, data: NewShoeInput) {
             brand: data.brand,
             imageUrl: imageUrl,
             startingDistanceMeters: data.startingDistanceMeters,
-            // Links the shoe to its owner (the id comes from the session, not from the form)
             userId: userId,
         },
     });
@@ -68,7 +62,6 @@ export async function getShoes(userId: string): Promise<ShoeListItem[]> {
         }
     }
 
-    // Build the list items: each shoe with its total distance
     const shoeListItems: ShoeListItem[] = [];
     for (const shoe of shoes) {
         let activityMeters = 0;

@@ -34,7 +34,6 @@ export async function processShoeData(data: FormData) {
     if (typeof rawStartKm === "string" && rawStartKm.trim() !== "") {
         const startKm = Number(rawStartKm);
 
-        // Number("abc") gives NaN ("not a number")
         if (Number.isNaN(startKm) || startKm < 0) {
             redirect("/shoes/new?error=invalid_start_km");
         }

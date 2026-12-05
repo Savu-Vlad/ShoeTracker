@@ -1,8 +1,6 @@
 import {syncActivitiesAction} from "@/app/activities/actions";
 
-// "Sync with Strava" button: submits a form that runs syncActivitiesAction on the server,
-// which saves new Strava activities and reloads the dashboard.
-// No "use client" needed: a plain form can call a Server Action by itself.
+// Runs syncActivitiesAction; the action redirects back to the dashboard
 export default function SyncButton() {
     return (
         <form action={syncActivitiesAction} className="mt-3">

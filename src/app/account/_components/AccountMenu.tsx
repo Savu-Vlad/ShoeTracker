@@ -5,12 +5,10 @@ import type {SubmitEvent} from "react";
 import ProfilePhoto from "@/app/account/_components/ProfilePhoto";
 import {resyncAllActivities} from "@/app/account/actions";
 
-// The profile photo as a button: hovering darkens it slightly, clicking opens/closes a small menu below it.
-// Client component because it keeps the open/closed state and reacts to clicks.
+// Profile photo button that toggles the account menu
 export default function AccountMenu({ photoUrl }: {photoUrl: string | null}) {
     const [open, setOpen] = useState(false);
 
-    // Asks for confirmation before re-importing; event.preventDefault() cancels the form submit
     function confirmResync(event: SubmitEvent<HTMLFormElement>) {
         const confirmed = window.confirm("This fetches your whole Strava history again. Continue?");
         if (!confirmed) {
@@ -19,9 +17,7 @@ export default function AccountMenu({ photoUrl }: {photoUrl: string | null}) {
     }
 
     return (
-        // relative: the menu below is positioned relative to this box
         <div className="relative">
-            {/* The photo is inside a real <button>, so it works with the keyboard and screen readers too */}
             <button
                 type="button"
                 onClick={() => setOpen(!open)}
@@ -33,13 +29,11 @@ export default function AccountMenu({ photoUrl }: {photoUrl: string | null}) {
                 <ProfilePhoto photoUrl={photoUrl} />
             </button>
 
-            {/* The menu, only rendered while open. absolute + top-full: placed right below the photo */}
             {open && (
                 <div
                     role="menu"
                     className="absolute left-0 top-full z-10 mt-2 w-56 rounded-lg border border-gray-200 bg-white p-1 shadow-lg"
                 >
-                    {/* A form so the Server Action runs on submit, like the Sync button */}
                     <form action={resyncAllActivities} onSubmit={confirmResync}>
                         <button
                             type="submit"

@@ -1,10 +1,6 @@
 /**
- * Session Service
+ * Session handling: a JWT signed with SESSION_SECRET, stored in an httpOnly cookie for 7 days.
  *
- * Responsible ONLY for user login sessions and HTTP cookie management.
- * Does NOT interact with the Strava API.
- *
- * The session is a JWT signed with SESSION_SECRET, stored in an httpOnly cookie for 7 days.
  * - `createSession(userId)`: signs a JWT with the user's id and saves it in the cookie (after login)
  * - `getSession()`: reads and verifies the cookie; returns the payload, or null if missing/invalid/expired
  * - `verifySession()`: returns the logged-in user's id, or redirects to /login
@@ -58,8 +54,7 @@ export async function getSession(): Promise<SessionPayload | null> {
   }
 }
 
-// Returns the logged-in user's id, or redirects to /login.
-// Use it in Server Actions, Server Components and route handlers that need a logged-in user.
+// Returns the current user's id, or redirects to /login
 export async function verifySession(): Promise<string> {
   const session = await getSession();
 

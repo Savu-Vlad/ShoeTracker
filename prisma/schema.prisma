@@ -18,9 +18,7 @@ model User {
   expiresAt       Int
   // When activities were last synced from Strava; null until the first sync
   lastSyncedAt    DateTime?
-  // The shoe new activities are assigned to; null when the user has no default.
-  // One field per user, so there can only ever be one default shoe.
-  // If that shoe is deleted, this is cleared (SetNull).
+  // Default shoe for newly synced activities (cleared if that shoe is deleted)
   defaultShoeId   String?    @unique
   defaultShoe     Shoe?      @relation("DefaultShoe", fields: [defaultShoeId], references: [id], onDelete: SetNull)
   createdAt       DateTime   @default(now())
@@ -34,7 +32,6 @@ enum ShoeModelSource {
   SCRAPED
 }
 
-// A shoe type (e.g. "Nike Pegasus 41"), shared by all users.
 // Either part of the curated catalog or scraped from a link a user pasted.
 model ShoeModel {
   id        String          @id @default(cuid())
@@ -48,19 +45,19 @@ model ShoeModel {
   shoes     Shoe[]
 }
 
-// A pair of shoes owned by a user, managed only in this app (not linked to Strava gear).
+// A pair of shoes owned by a user
 // Total km = startingDistanceMeters + sum of the distances of its activities.
 model Shoe {
   id                     String     @id @default(cuid())
   name                   String
   brand                  String?
-  // Picture of this pair (pasted by the user or found by the scraper); null shows a placeholder
+  // null: show a placeholder
   imageUrl               String?
   startingDistanceMeters Float      @default(0)
   isRetired              Boolean    @default(false)
   userId                 String
   user                   User       @relation("UserShoes", fields: [userId], references: [id], onDelete: Cascade)
-  // The other side of User.defaultShoe: the user whose default this shoe is (if any)
+  // Inverse side of User.defaultShoe
   defaultForUser         User?      @relation("DefaultShoe")
   shoeModelId            String?
   shoeModel              ShoeModel? @relation(fields: [shoeModelId], references: [id], onDelete: SetNull)
@@ -78,8 +75,7 @@ model Activity {
   sportType        String
   distanceMeters   Float
   startDate        DateTime
-  // The shoe this run was done in, assigned in this app; null when no shoe is assigned.
-  // If the shoe is deleted, its activities are kept and just lose the link.
+  // Shoe this activity counts towards; null if unassigned (kept if the shoe is deleted)
   shoeId           String?
   shoe             Shoe?    @relation(fields: [shoeId], references: [id], onDelete: SetNull)
   userId           String

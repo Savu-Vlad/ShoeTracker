@@ -19,7 +19,6 @@ export async function GET() {
   stravaAuthUrl.searchParams.set("client_id", clientId);
   stravaAuthUrl.searchParams.set("redirect_uri", APP_URL + "/api/auth/callback");
   stravaAuthUrl.searchParams.set("response_type", "code");
-  // Strava expects the scopes as one comma-separated string: "read,profile:read_all,activity:read_all"
   stravaAuthUrl.searchParams.set("scope", STRAVA_SCOPES.join(","));
 
   const state = crypto.randomUUID();

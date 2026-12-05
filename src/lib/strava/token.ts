@@ -1,17 +1,11 @@
 /**
- * Strava Token Refresh Service
- *
- * Strava access tokens expire after 6 hours.
- * This service ensures any API call made on behalf of a user has a valid, unexpired access token:
- * - If the stored token is valid for at least 5 more minutes, it is returned as is.
- * - Otherwise it is refreshed via Strava's token endpoint, the new tokens are saved
- *   to the database, and the new access token is returned.
+ * Returns a valid Strava access token (they expire after 6 hours), refreshing and saving it when needed.
  */
 
 import { prisma } from "@/lib/prisma";
 import type { StravaTokenResponse } from "@/types/strava";
 
-// Refresh 5 minutes before the real expiry, so a token can't expire in the middle of a sync
+// Refresh 5 minutes early so a token can't expire mid-sync
 const EXPIRY_BUFFER_SECONDS = 5 * 60;
 
 export async function getValidAccessToken(userId: string): Promise<string> {
@@ -25,11 +19,11 @@ export async function getValidAccessToken(userId: string): Promise<string> {
     throw new Error("No user found");
   }
 
+  // expiresAt is in seconds, Date.now() is in milliseconds
   const nowInSeconds = Date.now() / 1000;
 
-  // Still valid for at least 5 more minutes: no refresh needed
   if (nowInSeconds < user.expiresAt - EXPIRY_BUFFER_SECONDS) {
-    return user.accessToken;  // expiresAt is in seconds, Date.now() is in milliseconds
+    return user.accessToken;
 
   }
 

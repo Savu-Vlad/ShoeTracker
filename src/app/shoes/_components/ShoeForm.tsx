@@ -1,8 +1,6 @@
 import {processShoeData} from "@/app/shoes/actions";
 
-// The add-shoe form. Used on /shoes/new and inside AddShoePanel on the dashboard.
-// Only the model is required; the server action (processShoeData) applies the same rules:
-// empty brand / image URL -> null, empty starting km -> 0.
+// Add-shoe form (used on /shoes/new and in AddShoePanel); rules mirror processShoeData
 export default function ShoeForm() {
 
     return (
@@ -31,7 +29,6 @@ export default function ShoeForm() {
                        className="rounded-lg border border-gray-300 px-3 py-2" />
             </label>
 
-            {/* Darker orange than the "Add shoe" button; hover darkens it, click shrinks it slightly */}
             <button type="submit" className="self-start cursor-pointer rounded-lg bg-[#C2410C] px-4 py-2 font-medium text-white transition hover:bg-[#9A3412] active:scale-95">
                 Save shoe
             </button>

@@ -6,7 +6,6 @@ const SHOE_SPORT_TYPES = ["Run", "TrailRun", "VirtualRun", "Walk", "Hike"];
 
 // Returns how many activities were actually added (duplicates are not counted)
 export async function saveActivities(userId: string, activities: NewActivityInput[]): Promise<number> {
-    // Nothing to save: skip both database queries
     if (activities.length === 0) {
         return 0;
     }
@@ -42,7 +41,7 @@ export async function saveActivities(userId: string, activities: NewActivityInpu
                 shoeId: shoeId,
             };
         }),
-        // One query for the whole list; activities already in the database are skipped
+        // Activities already stored (same stravaActivityId) are skipped
         skipDuplicates: true,
     });
 

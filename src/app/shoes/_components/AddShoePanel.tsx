@@ -5,7 +5,6 @@ import {useState} from "react";
 import ShoeForm from "./ShoeForm";
 
 // "Add shoe" button that opens/closes the shoe form below it.
-// Client component because it keeps the open/closed state and reacts to clicks.
 export default function AddShoePanel() {
     const [open, setOpen] = useState(false);
 

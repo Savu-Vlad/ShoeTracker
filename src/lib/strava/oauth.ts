@@ -1,11 +1,6 @@
 /**
- * Strava OAuth Service
- *
- * Responsible for exchanging authorization codes for tokens and persisting
- * the Strava athlete & credentials in the PostgreSQL database.
- * Does NOT deal with cookies or browser sessions directly.
- * Also exports the OAuth state cookie name and the Strava scopes,
- * shared by the start (/api/auth/strava) and callback (/api/auth/callback) routes.
+ * Strava OAuth: exchanges the authorization code for tokens and upserts the user.
+ * Also exports the state cookie name and the scopes shared by the auth routes.
  */
 
 import {prisma} from "@/lib/prisma";
@@ -14,10 +9,7 @@ import type {User} from "@/generated/prisma/client";
 
 export const OAUTH_STATE_COOKIE = "strava_oauth_state";
 
-// Permissions we ask Strava for. The callback checks that the user granted all of them.
-// - read: basic public profile
-// - profile:read_all: full profile, including the list of shoes
-// - activity:read_all: all activities (also private ones), needed to count km
+// Scopes requested from Strava; the callback checks that all were granted
 export const STRAVA_SCOPES = ["read", "profile:read_all", "activity:read_all"];
 
 export async function exchangeCodeForTokens(code: string): Promise<StravaTokenResponse> {
