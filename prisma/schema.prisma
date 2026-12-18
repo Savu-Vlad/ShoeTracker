@@ -8,8 +8,8 @@ datasource db {
 }
 
 model User {
-  id              String     @id @default(cuid())
-  stravaAthleteId String     @unique
+  id              String         @id @default(cuid())
+  stravaAthleteId String         @unique
   firstname       String?
   lastname        String?
   profilePicture  String?
@@ -19,12 +19,13 @@ model User {
   // When activities were last synced from Strava; null until the first sync
   lastSyncedAt    DateTime?
   // Default shoe for newly synced activities (cleared if that shoe is deleted)
-  defaultShoeId   String?    @unique
-  defaultShoe     Shoe?      @relation("DefaultShoe", fields: [defaultShoeId], references: [id], onDelete: SetNull)
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
-  shoes           Shoe[]     @relation("UserShoes")
+  defaultShoeId   String?        @unique
+  defaultShoe     Shoe?          @relation("DefaultShoe", fields: [defaultShoeId], references: [id], onDelete: SetNull)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  shoes           Shoe[]         @relation("UserShoes")
   activities      Activity[]
+  notifications   Notification[]
 }
 
 enum ShoeModelSource {
@@ -48,22 +49,23 @@ model ShoeModel {
 // A pair of shoes owned by a user
 // Total km = startingDistanceMeters + sum of the distances of its activities.
 model Shoe {
-  id                     String     @id @default(cuid())
+  id                     String         @id @default(cuid())
   name                   String
   brand                  String?
   // null: show a placeholder
   imageUrl               String?
-  startingDistanceMeters Float      @default(0)
-  isRetired              Boolean    @default(false)
+  startingDistanceMeters Float          @default(0)
+  isRetired              Boolean        @default(false)
   userId                 String
-  user                   User       @relation("UserShoes", fields: [userId], references: [id], onDelete: Cascade)
+  user                   User           @relation("UserShoes", fields: [userId], references: [id], onDelete: Cascade)
   // Inverse side of User.defaultShoe
-  defaultForUser         User?      @relation("DefaultShoe")
+  defaultForUser         User?          @relation("DefaultShoe")
   shoeModelId            String?
-  shoeModel              ShoeModel? @relation(fields: [shoeModelId], references: [id], onDelete: SetNull)
+  shoeModel              ShoeModel?     @relation(fields: [shoeModelId], references: [id], onDelete: SetNull)
   activities             Activity[]
-  createdAt              DateTime   @default(now())
-  updatedAt              DateTime   @updatedAt
+  notifications          Notification[]
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
 }
 
 // One Strava activity, stored so shoe km can be calculated and shown over time.
@@ -84,4 +86,20 @@ model Activity {
   updatedAt        DateTime @updatedAt
 
   @@index([userId, shoeId])
+}
+
+// A shoe reaching a distance milestone; one per shoe and milestone.
+model Notification {
+  id              String    @id @default(cuid())
+  milestoneMeters Int
+  // null: unread
+  readAt          DateTime?
+  shoeId          String
+  shoe            Shoe      @relation(fields: [shoeId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt       DateTime  @default(now())
+
+  @@unique([shoeId, milestoneMeters])
+  @@index([userId, createdAt])
 }
