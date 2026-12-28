@@ -2,6 +2,7 @@ import {fetchStravaActivities} from "@/lib/strava/activities";
 import {saveActivities} from "@/lib/activities/service";
 import {prisma} from "@/lib/prisma";
 import createMilestoneNotifications from "@/lib/notifications/milestones";
+import {sendPendingEmails} from "@/lib/notifications/emails";
 
 // Returns how many new activities were saved
 export async function syncStravaActivities(userId: string): Promise<number> {
@@ -39,6 +40,13 @@ export async function syncStravaActivities(userId: string): Promise<number> {
         await createMilestoneNotifications(userId);
     } catch (err) {
         console.error("Milestone notifications error:", err);
+    }
+
+    // Emails that fail stay pending and are retried on the next sync
+    try {
+        await sendPendingEmails(userId);
+    } catch (err) {
+        console.error("Milestone emails error:", err);
     }
 
     return savedCount;

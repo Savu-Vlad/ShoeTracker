@@ -7,25 +7,39 @@ datasource db {
   provider = "postgresql"
 }
 
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
 model User {
-  id              String         @id @default(cuid())
-  stravaAthleteId String         @unique
-  firstname       String?
-  lastname        String?
-  profilePicture  String?
-  accessToken     String
-  refreshToken    String
-  expiresAt       Int
+  id                  String         @id @default(cuid())
+  stravaAthleteId     String         @unique
+  firstname           String?
+  lastname            String?
+  profilePicture      String?
+  emailAddress        String?
+  // null until the user clicks the confirmation link
+  emailConfirmedAt    DateTime?
+  // When the user agreed to receive emails; null: not subscribed
+  emailConsentAt      DateTime?
+  emailTokenHash      String?        @unique
+  emailTokenExpiresAt DateTime?
+  accessToken         String
+  refreshToken        String
+  expiresAt           Int
   // When activities were last synced from Strava; null until the first sync
-  lastSyncedAt    DateTime?
+  lastSyncedAt        DateTime?
   // Default shoe for newly synced activities (cleared if that shoe is deleted)
-  defaultShoeId   String?        @unique
-  defaultShoe     Shoe?          @relation("DefaultShoe", fields: [defaultShoeId], references: [id], onDelete: SetNull)
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-  shoes           Shoe[]         @relation("UserShoes")
-  activities      Activity[]
-  notifications   Notification[]
+  defaultShoeId       String?        @unique
+  defaultShoe         Shoe?          @relation("DefaultShoe", fields: [defaultShoeId], references: [id], onDelete: SetNull)
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  shoes               Shoe[]         @relation("UserShoes")
+  activities          Activity[]
+  notifications       Notification[]
 }
 
 enum ShoeModelSource {
@@ -90,15 +104,18 @@ model Activity {
 
 // A shoe reaching a distance milestone; one per shoe and milestone.
 model Notification {
-  id              String    @id @default(cuid())
+  id              String      @id @default(cuid())
   milestoneMeters Int
   // null: unread
   readAt          DateTime?
   shoeId          String
-  shoe            Shoe      @relation(fields: [shoeId], references: [id], onDelete: Cascade)
+  shoe            Shoe        @relation(fields: [shoeId], references: [id], onDelete: Cascade)
   userId          String
-  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt       DateTime  @default(now())
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt       DateTime    @default(now())
+  // SKIPPED: the user wasn't subscribed when the milestone was reached
+  emailStatus     EmailStatus @default(SKIPPED)
+  emailAttempts   Int         @default(0)
 
   @@unique([shoeId, milestoneMeters])
   @@index([userId, createdAt])

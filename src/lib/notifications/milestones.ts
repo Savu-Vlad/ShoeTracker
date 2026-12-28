@@ -4,7 +4,9 @@
  */
 
 import {getShoes} from "@/lib/shoes/service";
+import {canReceiveEmail, getEmailSettings} from "@/lib/email/service";
 import {prisma} from "@/lib/prisma";
+import type {EmailStatus} from "@/generated/prisma/enums";
 import type {ShoeListItem} from "@/types/shoe";
 import type {NewNotificationInput} from "@/types/notification";
 
@@ -53,12 +55,21 @@ export default async function createMilestoneNotifications(userId: string): Prom
         });
     }
 
+    const settings = await getEmailSettings(userId);
+
+    // SKIPPED: the user isn't subscribed, so these are never emailed, even if they subscribe later
+    let emailStatus: EmailStatus = "SKIPPED";
+    if (canReceiveEmail(settings)) {
+        emailStatus = "PENDING";
+    }
+
     const result = await prisma.notification.createMany({
         data: newNotifications.map((notification) => {
             return {
                 shoeId: notification.shoeId,
                 milestoneMeters: notification.milestoneMeters,
                 userId: userId,
+                emailStatus: emailStatus,
             };
         }),
         // Milestones already saved for a shoe (same shoeId + milestoneMeters) are skipped
