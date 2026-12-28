@@ -1,5 +1,6 @@
 package com.shoetracker.notification.controller;
 
+import com.shoetracker.notification.dto.ConfirmationEmailRequest;
 import com.shoetracker.notification.dto.EmailNotificationRequest;
 import com.shoetracker.notification.service.EmailService;
 import jakarta.validation.Valid;
@@ -33,6 +34,18 @@ public class NotificationController {
         }
 
         emailService.sendMilestoneEmail(emailNotificationRequest);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/notifications/confirmation")
+    public ResponseEntity<Void> sendConfirmation(@Valid @RequestBody ConfirmationEmailRequest confirmationEmailRequest,
+                                                 @RequestHeader(name = "X-Api-Key", required = false) String receiveKey) {
+        if (!isValidKey(receiveKey)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        emailService.sendConfirmationEmail(confirmationEmailRequest);
 
         return ResponseEntity.noContent().build();
     }

@@ -1,5 +1,6 @@
 package com.shoetracker.notification.service;
 
+import com.shoetracker.notification.dto.ConfirmationEmailRequest;
 import com.shoetracker.notification.dto.EmailNotificationRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
@@ -35,11 +36,23 @@ public class EmailService {
         // Locale.US: always a dot as the decimal separator
         text.append("\n\nTotal: ").append(String.format(Locale.US, "%.1f", totalKm)).append(" km");
 
+        send(request.email(), "Your shoes reached a milestone", text.toString());
+    }
+
+    public void sendConfirmationEmail(ConfirmationEmailRequest request) {
+        String text = "Confirm your email address to get notifications about your shoes:\n\n"
+                + request.confirmationUrl()
+                + "\n\nThe link works for 24 hours. If you didn't ask for this, you can ignore this email.";
+
+        send(request.email(), "Confirm your email address", text);
+    }
+
+    private void send(String to, String subject, String text) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(from);
-        message.setTo(request.email());
-        message.setSubject("Your shoes reached a milestone");
-        message.setText(text.toString());
+        message.setTo(to);
+        message.setSubject(subject);
+        message.setText(text);
 
         mailSender.send(message);
     }
